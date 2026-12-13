@@ -121,6 +121,8 @@ public final class ClientContracts {
                 evidence.append("Chunk workers preserve crash details without a current OpenGL context\n");
                 CemContextContracts.verify(mc);
                 evidence.append("Worldless item chest CEM uses client/enclosing world values and restores nested and exceptional contexts\n");
+                SignRenderContracts.verify(mc);
+                evidence.append("Standing and wall signs retain text, wood and damage textures across render distance changes\n");
                 CemExpressionContracts.verify(mc);
                 CemPartContracts.verify();
                 evidence.append("G5 CEM evaluates documented predicates, visibility, box sizes and attachment transforms\n");
@@ -287,6 +289,8 @@ public final class ClientContracts {
         }
         if (name.equals("modern-stages.zip")) {
             ShaderLifecycleContracts.verifySamplers();
+            SignRenderContracts.verify(mc);
+            evidence.append("Shader signs retain their board texture when distance or shadow rendering hides text\n");
             ShaderVertexContracts.verify();
             evidence.append("Shader vertex submission retains shared sources and applies distinct entity tags to appended quads\n");
             evidence.append("Actual GLSL samplers see prepare/shadowcomp flips and preserve custom sampler overrides\n");

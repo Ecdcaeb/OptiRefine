@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
+
 @Mixin(TileEntitySignRenderer.class)
 public abstract class MixinTileEntitySignRenderer {
 // [AUDIT] 2026-08-03 - see AGENT.md; issues: 0
@@ -32,11 +34,14 @@ public abstract class MixinTileEntitySignRenderer {
         } else return fontRenderer.drawString(text, x, y, color);
     }
 
-
+    // The other destroyStage checks select the crack texture and restore its texture matrix.
     @Definition(id = "destroyStage", local = @Local(type = int.class, argsOnly = true))
     @Expression("destroyStage < 0")
-    @ModifyExpressionValue(method = "render(Lnet/minecraft/tileentity/TileEntitySign;DDDFIF)V", at = @At("MIXINEXTRAS:EXPRESSION"))
-    // destroyStage is the only int argument; the tile entity is captured from arguments too.
+    @ModifyExpressionValue(method = "render(Lnet/minecraft/tileentity/TileEntitySign;DDDFIF)V",
+            at = @At("MIXINEXTRAS:EXPRESSION"),
+            slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;depthMask(Z)V", ordinal = 0),
+                    to = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;depthMask(Z)V", ordinal = 1)),
+            require = 1, allow = 1)
     public boolean optiRefine$cullDistantSignText(boolean original, @Local(argsOnly = true) TileEntitySign sign){
         return original && isRenderText(sign);
     }

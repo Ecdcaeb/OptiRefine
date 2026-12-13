@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix a crash when standing or wall signs come back into view beyond text range or render in a shadow pass. [#10](https://github.com/Ecdcaeb/OptiRefine/issues/10)
+
 ## 0.3.0-alpha
 
 The tested baseline is Minecraft 1.12.2, Java 25, Cleanroom 0.5.17-alpha, and OptiFine HD U G5. [Changes since 0.2.0-alpha](https://github.com/Ecdcaeb/OptiRefine/compare/v0.2.0-alpha...v0.3.0-alpha)
