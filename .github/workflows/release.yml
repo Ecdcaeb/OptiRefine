@@ -75,11 +75,7 @@ jobs:
           echo "value=$release_version" >> "$GITHUB_OUTPUT"
           if [[ "${release_version%%+*}" == *-* ]]; then
             echo 'prerelease=true' >> "$GITHUB_OUTPUT"
-            case "${release_version%%+*}" in
-              *-alpha*|*-a*) publish_type=alpha ;;
-              *-beta*|*-b*|*-rc*) publish_type=beta ;;
-              *) publish_type=alpha ;;
-            esac
+            publish_type=beta
           else
             echo 'prerelease=false' >> "$GITHUB_OUTPUT"
             publish_type=release
@@ -144,21 +140,20 @@ jobs:
 
       - name: Validate CurseForge publishing configuration
         env:
-          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
-          test -n "$CURSEFORGE_PROJECT_ID" || { echo '::error::Repository variable CURSEFORGE_PROJECT_ID is required'; exit 1; }
           test -n "$CURSEFORGE_TOKEN" || { echo '::error::Repository secret CURSEFORGE_TOKEN is required'; exit 1; }
 
       - name: Publish runtime Jar to CurseForge
         uses: Kira-NT/mc-publish@v3.3
         with:
-          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          curseforge-id: 1807327
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           curseforge-files: build/libs/optirefine-${{ steps.version.outputs.value }}.jar
-          curseforge-name: OptiRefine ${{ steps.version.outputs.value }}
+          curseforge-name: ""
           curseforge-version: ${{ steps.version.outputs.value }}
           curseforge-version-type: ${{ steps.version.outputs.publish_type }}
           curseforge-loaders: forge
+          curseforge-environment: client
           curseforge-game-versions: 1.12.2
           curseforge-changelog-file: CHANGELOG.md
