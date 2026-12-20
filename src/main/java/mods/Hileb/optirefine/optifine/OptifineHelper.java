@@ -8,14 +8,18 @@ import optifine.OptiFineClassTransformer;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 
 public class OptifineHelper {
+    private static final byte[] MISSING_RESOURCE = new byte[0];
     private static final OptiFineClassTransformer optifineClassTransformer = new OptiFineClassTransformer();
-    public static InputStream getOptifineResource(String path){
-        byte[] d = optifineClassTransformer.getOptiFineResource(path);
-        if (d == null) return null;
-        else return new ByteArrayInputStream(d);
+    private static final ConcurrentMap<String, byte[]> RESOURCE_CACHE = new ConcurrentHashMap<>();
+
+    public static InputStream getOptifineResource(String path) {
+        byte[] data = getOptifineResourceBytes(path);
+        return data == null ? null : new ByteArrayInputStream(data);
     }
 
     public static InputStream getOptifineResource(ResourceLocation location) {
@@ -23,7 +27,20 @@ public class OptifineHelper {
     }
 
     public static boolean hasOptifineResource(ResourceLocation location) {
-        return optifineClassTransformer.getOptiFineResource(getAssetPath(location)) != null;
+        return getOptifineResourceBytes(getAssetPath(location)) != null;
+    }
+
+    public static void clearResourceCache() {
+        RESOURCE_CACHE.clear();
+    }
+
+    private static byte[] getOptifineResourceBytes(String path) {
+        String normalized = path.startsWith("/") ? path.substring(1) : path;
+        byte[] data = RESOURCE_CACHE.computeIfAbsent(normalized, key -> {
+            byte[] loaded = optifineClassTransformer.getOptiFineResource(key);
+            return loaded == null ? MISSING_RESOURCE : loaded;
+        });
+        return data == MISSING_RESOURCE ? null : data;
     }
 
     private static String getAssetPath(ResourceLocation location) {

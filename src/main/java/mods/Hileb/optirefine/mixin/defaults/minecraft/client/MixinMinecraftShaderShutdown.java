@@ -1,5 +1,6 @@
 package mods.Hileb.optirefine.mixin.defaults.minecraft.client;
 
+import mods.Hileb.optirefine.optifine.OptifineHelper;
 import mods.Hileb.optirefine.optifine.resources.ModernResourcePaths;
 import net.minecraft.client.Minecraft;
 import net.optifine.shaders.Shaders;
@@ -15,6 +16,7 @@ public abstract class MixinMinecraftShaderShutdown {
     @Inject(method = "refreshResources", at = @At("HEAD"))
     private void optiRefine$clearModernResourcePaths(CallbackInfo ci) {
         ModernResourcePaths.clearCache();
+        OptifineHelper.clearResourceCache();
     }
 
     @Inject(method = "shutdownMinecraftApplet", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;destroy()V", remap = false))

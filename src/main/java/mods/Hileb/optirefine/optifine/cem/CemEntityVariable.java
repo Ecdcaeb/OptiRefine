@@ -7,9 +7,11 @@ import net.optifine.expr.IExpressionFloat;
 /** Compiled variable expressions hold names, never entity instances. */
 public abstract class CemEntityVariable implements IExpression {
     protected final String name;
+    protected final int key;
 
     private CemEntityVariable(String name) {
         this.name = name;
+        this.key = CemVariableStore.keyFor(name);
     }
 
     public static boolean isVariable(String name) {
@@ -36,7 +38,7 @@ public abstract class CemEntityVariable implements IExpression {
         @Override
         public float eval() {
             CemVariableStore values = CemRenderContext.variables(false);
-            return values == null ? 0 : values.get(name);
+            return values == null ? 0 : values.get(key);
         }
 
         @Override
@@ -44,7 +46,7 @@ public abstract class CemEntityVariable implements IExpression {
             float value = ((IExpressionFloat) expression).eval();
             CemVariableStore values = CemRenderContext.variables(true);
             if (values != null) {
-                values.set(name, value);
+                values.set(key, value);
             }
         }
     }
@@ -57,7 +59,7 @@ public abstract class CemEntityVariable implements IExpression {
         @Override
         public boolean eval() {
             CemVariableStore values = CemRenderContext.variables(false);
-            return values != null && values.get(name) != 0;
+            return values != null && values.get(key) != 0;
         }
 
         @Override
@@ -65,7 +67,7 @@ public abstract class CemEntityVariable implements IExpression {
             boolean value = ((IExpressionBool) expression).eval();
             CemVariableStore values = CemRenderContext.variables(true);
             if (values != null) {
-                values.set(name, value ? 1 : 0);
+                values.set(key, value ? 1 : 0);
             }
         }
     }

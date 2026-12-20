@@ -222,7 +222,9 @@ CEM adds `lerp`, boolean `ifb`, seeded `random`, `day_time` and `day_count`, plu
 dimension, player position/rotation, entity rotation/ID and death-time parameters. `var.*` float
 and `varb.*` boolean variables belong to each entity and are resolved through nested render
 scopes. Block entity models reject entity-variable namespaces. Existing G5 expressions remain
-available; functions and variables retain their float/boolean type checks.
+available; functions and variables retain their float/boolean type checks. Compiled entity
+variables now hold stable integer keys, and each active render scope reuses its entity's
+primitive store instead of hashing and comparing the variable name on every evaluation.
 
 Worldless block entities rendered as items obtain their CEM world from the enclosing render
 scope, then the client world. A block entity's own world takes precedence. Normal returns,
@@ -231,6 +233,9 @@ nested renders and exceptions restore the previous entity, block-entity and worl
 Modern `optifine/` resource paths are accepted alongside `mcpatcher/`. Resolution preserves
 resource-pack priority, prefers the modern path within a pack containing both, and deduplicates
 logical rules. ZIP and folder packs, discovery and relative CIT/CTM references share this rule.
+OptiFine-patched resource bytes are cached by normalized path until `Minecraft.refreshResources`
+starts. This avoids repeated synchronized ZIP reads and patch application during resource
+existence probes and stream opens while preserving reload visibility.
 
 ### OptiFineDoc compatibility
 

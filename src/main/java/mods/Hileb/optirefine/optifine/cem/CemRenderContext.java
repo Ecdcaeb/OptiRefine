@@ -13,6 +13,7 @@ public final class CemRenderContext {
 
     private static Entity[] entities = new Entity[8];
     private static World[] worlds = new World[8];
+    private static CemVariableStore[] variableStores = new CemVariableStore[8];
     private static float[] partialTicks = new float[8];
     private static byte[] renderFlags = new byte[8];
     private static int depth;
@@ -40,11 +41,13 @@ public final class CemRenderContext {
         if (depth == entities.length) {
             entities = Arrays.copyOf(entities, depth * 2);
             worlds = Arrays.copyOf(worlds, depth * 2);
+            variableStores = Arrays.copyOf(variableStores, depth * 2);
             partialTicks = Arrays.copyOf(partialTicks, depth * 2);
             renderFlags = Arrays.copyOf(renderFlags, depth * 2);
         }
         entities[depth] = entity;
         worlds[depth] = world;
+        variableStores[depth] = entity instanceof EntityCemVariables owner ? owner.optiRefine$cemVariables(false) : null;
         partialTicks[depth] = partial;
         renderFlags[depth] = flags;
         ++depth;
@@ -54,6 +57,7 @@ public final class CemRenderContext {
         --depth;
         entities[depth] = null;
         worlds[depth] = null;
+        variableStores[depth] = null;
     }
 
     public static Entity entity() {
@@ -103,7 +107,18 @@ public final class CemRenderContext {
     }
 
     public static CemVariableStore variables(boolean create) {
-        Entity entity = entity();
-        return entity == null ? null : ((EntityCemVariables) entity).optiRefine$cemVariables(create);
+        if (depth == 0) {
+            Entity entity = Minecraft.getMinecraft().getRenderViewEntity();
+            return entity instanceof EntityCemVariables owner ? owner.optiRefine$cemVariables(create) : null;
+        }
+        CemVariableStore store = variableStores[depth - 1];
+        if (store == null && create) {
+            Entity entity = entities[depth - 1];
+            if (entity instanceof EntityCemVariables owner) {
+                store = owner.optiRefine$cemVariables(true);
+                variableStores[depth - 1] = store;
+            }
+        }
+        return store;
     }
 }
