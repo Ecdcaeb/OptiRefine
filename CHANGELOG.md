@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.1-alpha
+
+The tested baseline is Minecraft 1.12.2, Java 25, Cleanroom 0.5.17-alpha, and OptiFine HD U G5. [Changes since 0.3.0-alpha](https://github.com/Ecdcaeb/OptiRefine/compare/v0.3.0-alpha...v0.3.1-alpha)
 
 - Fix a crash when standing or wall signs come back into view beyond text range or render in a shadow pass. [#10](https://github.com/Ecdcaeb/OptiRefine/issues/10)
+- Cache CEM entity variables with integer keys and cache reconstructed OptiFine resources until the next resource refresh.
+- Automate tag-based GitHub draft and CurseForge runtime-Jar publishing.
 
 ## 0.3.0-alpha
 
