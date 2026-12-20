@@ -124,6 +124,12 @@ jobs:
             run/runtime-client-contracts/logs/
             run/runtime-client-contracts/crash-reports/
 
+      - name: Validate CurseForge publishing configuration
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          test -n "$CURSEFORGE_TOKEN" || { echo '::error::Repository secret CURSEFORGE_TOKEN is required'; exit 1; }
+
       - name: Publish release
         uses: ncipollo/release-action@v1.21.0
         with:
@@ -137,12 +143,6 @@ jobs:
           # alpha project: create as draft, publish manually; set draft: false for auto-release
           draft: true
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
-
-      - name: Validate CurseForge publishing configuration
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: |
-          test -n "$CURSEFORGE_TOKEN" || { echo '::error::Repository secret CURSEFORGE_TOKEN is required'; exit 1; }
 
       - name: Publish runtime Jar to CurseForge
         uses: Kira-NT/mc-publish@v3.3
